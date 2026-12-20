@@ -1,6 +1,7 @@
 {
   "name": "quiz19",
   "version": "0.1.0",
+  "homepage": "https://temaalex.github.io/questNG2026",
   "private": true,
   "dependencies": {
     "@testing-library/dom": "^10.4.2",
