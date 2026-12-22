@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/questNG2026/static/css/main.fa54de0f.css",
-    "main.js": "/questNG2026/static/js/main.3935f37b.js",
+    "main.js": "/questNG2026/static/js/main.c554c5e2.js",
     "static/media/1-4.jpg": "/questNG2026/static/media/1-4.1254629187452b39328b.jpg",
     "static/media/26-2.jpg": "/questNG2026/static/media/26-2.d003cdbe2328e49352c2.jpg",
     "static/media/26-6.jpg": "/questNG2026/static/media/26-6.37a91c1967450ab2a27f.jpg",
@@ -142,10 +142,10 @@
     "static/media/27-6.jpg": "/questNG2026/static/media/27-6.b14fbceb04592ee74fdc.jpg",
     "index.html": "/questNG2026/index.html",
     "main.fa54de0f.css.map": "/questNG2026/static/css/main.fa54de0f.css.map",
-    "main.3935f37b.js.map": "/questNG2026/static/js/main.3935f37b.js.map"
+    "main.c554c5e2.js.map": "/questNG2026/static/js/main.c554c5e2.js.map"
   },
   "entrypoints": [
     "static/css/main.fa54de0f.css",
-    "static/js/main.3935f37b.js"
+    "static/js/main.c554c5e2.js"
   ]
 }
