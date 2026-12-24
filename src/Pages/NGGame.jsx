@@ -119,7 +119,7 @@ const NGGame = () => {
       }
     }
     if (allCompleted) {
-      navigate('/toBoss');
+      navigate('/Tetris');
     } else {
       console.log('Не все уровни пройдены');
     }
