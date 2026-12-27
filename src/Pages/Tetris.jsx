@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from 'react';
 
 const COLS = 10;
 const ROWS = 20;
 const STORAGE_KEY = 'tetris-state-v1';
+const TOTAL_LEVELS = 30;
 
 const SHAPES = {
   I: [
@@ -54,7 +55,7 @@ const COLORS = {
   S: '#00e676', Z: '#ff1744', J: '#2962ff', L: '#ff9100',
 };
 
-const MAX_LEVEL = 10;
+const MAX_LEVEL = 7;
 
 const randomType = () => Object.keys(SHAPES)[Math.floor(Math.random() * 7)];
 
@@ -113,7 +114,140 @@ const saveState = (snapshot) => {
   }
 };
 
+// Проверка прогресса квеста на входе: все qNG-1…30 должны быть 'true'
+const checkQuestComplete = () => {
+  for (let i = 1; i <= TOTAL_LEVELS; i++) {
+    if (localStorage.getItem(`qNG-${i}`) !== 'true') return false;
+  }
+  return true;
+};
+
+// --- Стили (новогодняя тема, как в NGGame) ---
+const mainBgStyle = {
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: '#0b2417',
+  fontFamily: "'Roboto Mono', monospace",
+  textAlign: 'center',
+  userSelect: 'none',
+  display: 'flex',
+  flexDirection: 'column',
+  padding: 8,
+  boxSizing: 'border-box',
+  overflow: 'hidden',
+  gap: 6,
+};
+
+const snowflakeStyle = (top, left, size) => ({
+  position: 'absolute',
+  top,
+  left,
+  fontSize: size,
+  color: '#dff5ff',
+  opacity: 0.18,
+  pointerEvents: 'none',
+  userSelect: 'none',
+});
+
+const titleStyle = {
+  letterSpacing: 4,
+  margin: 0,
+  flexShrink: 0,
+  fontSize: 'clamp(18px, 4vh, 28px)',
+  color: '#9fe8ff',
+  textShadow: '2px 2px 4px rgba(159, 232, 255, 0.3)',
+};
+
+const boardBorderStyle = {
+  border: '2px solid #9fe8ff',
+  borderRadius: 15,
+  background: '#06170e',
+  padding: 4,
+  boxSizing: 'content-box',
+};
+
+const cellStyle = (v) => ({
+  background: v ? COLORS[v] : '#0d2a1b',
+  border: v ? '2px solid rgba(255,255,255,0.25)' : '1px solid #143a26',
+  borderRadius: 2,
+  boxSizing: 'border-box',
+});
+
+const btnStyle = {
+  flex: 1,
+  padding: '14px 0',
+  fontSize: 20,
+  fontFamily: "'Roboto Mono', monospace",
+  fontWeight: '600',
+  borderRadius: 10,
+  border: '2px solid #9fe8ff',
+  background: '#123a26',
+  color: '#fff',
+  cursor: 'pointer',
+  touchAction: 'manipulation',
+  userSelect: 'none',
+  flexShrink: 0,
+  transition: 'all 0.2s ease',
+};
+
+const smallBtn = {
+  padding: '8px 16px',
+  fontSize: 14,
+  cursor: 'pointer',
+  fontFamily: "'Roboto Mono', monospace",
+  fontWeight: '600',
+  background: '#123a26',
+  color: '#dff5ff',
+  border: '2px solid #9fe8ff',
+  borderRadius: 10,
+};
+
+const overlayStyle = {
+  position: 'absolute',
+  inset: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  background: 'rgba(2, 20, 12, 0.85)',
+  borderRadius: 13,
+  gap: 12,
+  padding: 12,
+  textAlign: 'center',
+  color: '#ffffff',
+};
+
+const statsStyle = {
+  margin: 0,
+  fontSize: 'clamp(12px, 2vh, 16px)',
+  flexShrink: 0,
+  color: '#dff5ff',
+};
+
+const lockedWrapperStyle = {
+  height: '100%',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+};
+
+const lockedCardStyle = {
+  border: '2px solid #9fe8ff',
+  backgroundColor: '#0b2417',
+  borderRadius: 15,
+  padding: 20,
+  color: '#ffffff',
+  fontFamily: "'Roboto Mono', monospace",
+  fontWeight: '600',
+  fontSize: 20,
+  textAlign: 'center',
+  maxWidth: 400,
+};
+
 export default function Tetris() {
+  // Проверка прогресса на входе (как в ToBoss), синхронно — без вспышки игры
+  const [isReady] = useState(() => checkQuestComplete());
+
   const saved = useMemo(loadState, []);
 
   const [board, setBoard] = useState(() => (saved ? saved.board : createBoard()));
@@ -204,11 +338,11 @@ export default function Tetris() {
   useEffect(() => { tickRef.current = tick; });
 
   useEffect(() => {
-    if (isOver || paused) return;
+    if (isOver || paused || !isReady) return;
     const speed = Math.max(120, 900 - (level - 1) * 80);
     const timer = setInterval(() => tickRef.current(), speed);
     return () => clearInterval(timer);
-  }, [isOver, paused, level]);
+  }, [isOver, paused, level, isReady]);
 
   const move = useCallback((dx) => {
     setPiece((p) => (!isOver && !collides(board, p, dx, 0) ? { ...p, x: p.x + dx } : p));
@@ -241,6 +375,7 @@ export default function Tetris() {
   }, [board, isOver]);
 
   useEffect(() => {
+    if (!isReady) return;
     const onKey = (e) => {
       if (isOver) return;
       switch (e.key) {
@@ -256,7 +391,7 @@ export default function Tetris() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [move, rotate, hardDrop, softDrop, isOver]);
+  }, [move, rotate, hardDrop, softDrop, isOver, isReady]);
 
   const restart = () => {
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
@@ -282,75 +417,41 @@ export default function Tetris() {
     );
   }
 
-  const cellStyle = (v) => ({
-    width: cell,
-    height: cell,
-    background: v ? COLORS[v] : '#111',
-    border: v ? '2px solid rgba(255,255,255,0.25)' : '1px solid #1c1c1c',
-    borderRadius: 2,
-    boxSizing: 'border-box',
-  });
+  const snowflakes = (
+    <>
+      <div style={snowflakeStyle('8px', '94%', '30px')}>❄</div>
+      <div style={snowflakeStyle('70px', '2%', '22px')}>❄</div>
+      <div style={snowflakeStyle('150px', '96%', '18px')}>❅</div>
+      <div style={snowflakeStyle('230px', '3%', '26px')}>❆</div>
+      <div style={snowflakeStyle('320px', '95%', '20px')}>❄</div>
+      <div style={snowflakeStyle('420px', '4%', '18px')}>❅</div>
+    </>
+  );
 
-  const btnStyle = {
-    flex: 1,
-    padding: '14px 0',
-    fontSize: 20,
-    borderRadius: 10,
-    border: '1px solid #333',
-    background: '#1a1a1a',
-    color: '#fff',
-    cursor: 'pointer',
-    touchAction: 'manipulation',
-    userSelect: 'none',
-    flexShrink: 0,
-  };
-
-  const overlayStyle = {
-    position: 'absolute',
-    inset: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'rgba(0,0,0,0.75)',
-    borderRadius: 8,
-    gap: 12,
-    padding: 12,
-    textAlign: 'center',
-  };
-
-  const smallBtn = {
-    padding: '8px 16px',
-    fontSize: 14,
-    cursor: 'pointer',
-    background: '#222',
-    color: '#aaa',
-    border: '1px solid #333',
-    borderRadius: 8,
-  };
+  // Прогресс неполный — игру не показываем
+  if (!isReady) {
+    return (
+      <div style={{ ...mainBgStyle, overflow: 'auto' }}>
+        {snowflakes}
+        <div style={lockedWrapperStyle}>
+          <div style={lockedCardStyle}>
+            <div style={{ fontSize: '40px', marginBottom: 12 }}>❄</div>
+            <p style={{ margin: 0 }}>
+              Прогресс неполный.
+              <br />
+              Пройдите уровни квеста заново.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    // position: fixed + inset: 0 — игра всегда ровно по размеру экрана,
-    // скролл невозможен физически, в любом браузере
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        fontFamily: 'system-ui, sans-serif',
-        textAlign: 'center',
-        userSelect: 'none',
-        display: 'flex',
-        flexDirection: 'column',
-        padding: 8,
-        boxSizing: 'border-box',
-        overflow: 'hidden',
-        gap: 6,
-        background: '#050505',
-      }}
-    >
-      <h1 style={{ letterSpacing: 4, margin: 0, flexShrink: 0, fontSize: 'clamp(18px, 4vh, 28px)' }}>
-        ТЕТРИС
-      </h1>
+    <div style={mainBgStyle}>
+      {snowflakes}
+
+      <h1 style={titleStyle}>ТЕТРИС</h1>
 
       {/* Зона поля: flex: 1 забирает всё свободное место, поле вписывается в него по факту */}
       <div
@@ -364,16 +465,12 @@ export default function Tetris() {
               gridTemplateColumns: `repeat(${COLS}, ${cell}px)`,
               gridTemplateRows: `repeat(${ROWS}, ${cell}px)`,
               gap: 1,
-              background: '#050505',
-              padding: 4,
-              borderRadius: 8,
-              boxSizing: 'content-box',
-              border: '1px solid #1c1c1c',
+              ...boardBorderStyle,
             }}
           >
             {view.map((row, y) =>
               row.map((v, x) => (
-                <div key={`${x}-${y}`} style={cellStyle(v)} />
+                <div key={`${x}-${y}`} style={{ width: cell, height: cell, ...cellStyle(v) }} />
               ))
             )}
           </div>
@@ -387,7 +484,7 @@ export default function Tetris() {
           )}
           {status === 'won' && (
             <div style={overlayStyle}>
-              <h2 style={{ margin: 0, color: '#00e676' }}>Вот секретный код: 2367132</h2>
+              <h2 style={{ margin: 0, color: '#30b830' }}>Вот секретный код: 2367132</h2>
               <p style={{ margin: 0 }}>Вы прошли все {MAX_LEVEL} уровней. Очки: {score}</p>
               <button onClick={restart} style={smallBtn}>Играть снова</button>
             </div>
@@ -401,7 +498,7 @@ export default function Tetris() {
         </div>
       </div>
 
-      <p style={{ margin: 0, fontSize: 'clamp(12px, 2vh, 16px)', flexShrink: 0, color:"#f9fdfb" }}>
+      <p style={statsStyle}>
         Очки: <b>{score}</b> · Линии: <b>{lines}</b> · Уровень: <b>{Math.min(level, MAX_LEVEL)}</b>/{MAX_LEVEL}
       </p>
 
@@ -425,7 +522,7 @@ export default function Tetris() {
       )}
 
       {!isOver && (
-        <p style={{ color: '#888', fontSize: 11, margin: '4px 0 0', flexShrink: 0 }}>
+        <p style={{ color: '#8fb8a8', fontSize: 11, margin: '4px 0 0', flexShrink: 0 }}>
           ПК: ← → двигать · ↑ поворот · ↓ ускорить · Пробел сброс · P пауза
         </p>
       )}
