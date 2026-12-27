@@ -1,14 +1,14 @@
 {
   "files": {
     "main.css": "/questNG2026/static/css/main.fa54de0f.css",
-    "main.js": "/questNG2026/static/js/main.94ba066c.js",
+    "main.js": "/questNG2026/static/js/main.cce62fcc.js",
     "static/media/imgError.png": "/questNG2026/static/media/imgError.505b0011964c4b226581.png",
     "index.html": "/questNG2026/index.html",
     "main.fa54de0f.css.map": "/questNG2026/static/css/main.fa54de0f.css.map",
-    "main.94ba066c.js.map": "/questNG2026/static/js/main.94ba066c.js.map"
+    "main.cce62fcc.js.map": "/questNG2026/static/js/main.cce62fcc.js.map"
   },
   "entrypoints": [
     "static/css/main.fa54de0f.css",
-    "static/js/main.94ba066c.js"
+    "static/js/main.cce62fcc.js"
   ]
 }
