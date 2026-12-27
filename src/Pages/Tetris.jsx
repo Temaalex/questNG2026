@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from 'react';
 
 const COLS = 10;
 const ROWS = 20;
 const STORAGE_KEY = 'tetris-state-v1';
-const TOTAL_LEVELS = 30;
 
 const SHAPES = {
   I: [
@@ -114,14 +113,6 @@ const saveState = (snapshot) => {
   }
 };
 
-// Проверка прогресса квеста на входе: все qNG-1…30 должны быть 'true'
-const checkQuestComplete = () => {
-  for (let i = 1; i <= TOTAL_LEVELS; i++) {
-    if (localStorage.getItem(`qNG-${i}`) !== 'true') return false;
-  }
-  return true;
-};
-
 // --- Стили (новогодняя тема, как в NGGame) ---
 const mainBgStyle = {
   position: 'fixed',
@@ -224,29 +215,10 @@ const statsStyle = {
   color: '#dff5ff',
 };
 
-const lockedWrapperStyle = {
-  height: '100%',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-};
-
-const lockedCardStyle = {
-  border: '2px solid #9fe8ff',
-  backgroundColor: '#0b2417',
-  borderRadius: 15,
-  padding: 20,
-  color: '#ffffff',
-  fontFamily: "'Roboto Mono', monospace",
-  fontWeight: '600',
-  fontSize: 20,
-  textAlign: 'center',
-  maxWidth: 400,
-};
-
 export default function Tetris() {
-  // Проверка прогресса на входе (как в ToBoss), синхронно — без вспышки игры
-  const [isReady] = useState(() => checkQuestComplete());
+  // Проверка прогресса квеста на входе (как в ToBoss).
+  // Синхронно в инициализаторе — без вспышки «загрузки» перед проверкой.
+ 
 
   const saved = useMemo(loadState, []);
 
@@ -338,11 +310,11 @@ export default function Tetris() {
   useEffect(() => { tickRef.current = tick; });
 
   useEffect(() => {
-    if (isOver || paused || !isReady) return;
+    if (isOver || paused ) return;
     const speed = Math.max(120, 900 - (level - 1) * 80);
     const timer = setInterval(() => tickRef.current(), speed);
     return () => clearInterval(timer);
-  }, [isOver, paused, level, isReady]);
+  }, [isOver, paused, level]);
 
   const move = useCallback((dx) => {
     setPiece((p) => (!isOver && !collides(board, p, dx, 0) ? { ...p, x: p.x + dx } : p));
@@ -375,7 +347,6 @@ export default function Tetris() {
   }, [board, isOver]);
 
   useEffect(() => {
-    if (!isReady) return;
     const onKey = (e) => {
       if (isOver) return;
       switch (e.key) {
@@ -391,7 +362,7 @@ export default function Tetris() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [move, rotate, hardDrop, softDrop, isOver, isReady]);
+  }, [move, rotate, hardDrop, softDrop, isOver]);
 
   const restart = () => {
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
@@ -427,25 +398,6 @@ export default function Tetris() {
       <div style={snowflakeStyle('420px', '4%', '18px')}>❅</div>
     </>
   );
-
-  // Прогресс неполный — игру не показываем
-  if (!isReady) {
-    return (
-      <div style={{ ...mainBgStyle, overflow: 'auto' }}>
-        {snowflakes}
-        <div style={lockedWrapperStyle}>
-          <div style={lockedCardStyle}>
-            <div style={{ fontSize: '40px', marginBottom: 12 }}>❄</div>
-            <p style={{ margin: 0 }}>
-              Прогресс неполный.
-              <br />
-              Пройдите уровни квеста заново.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div style={mainBgStyle}>
